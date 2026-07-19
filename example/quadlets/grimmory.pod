@@ -1,0 +1,10 @@
+[Unit]
+Description=Grimmory Pod
+After=network-online.target
+
+[Pod]
+# Base options
+PodName=grimpod
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,27 @@
+[Unit]
+Description=grimmory_db
+
+[Container]
+# Base options
+ContainerName=grimmory_db
+Image=lscr.io/linuxserver/mariadb:11.4.5
+Pod=lore.pod
+Pull=always
+
+# Storage options
+Volume=grimmory_db:/config:Z
+
+# Environment options
+Environment=MYSQL_DATABASE=booklore
+Environment=MYSQL_USER=booklore
+Environment=PGID=0
+Environment=PUID=0
+Environment=TZ=Etc/UTC
+
+# Secret options
+Secret=grimmory_db_pass,type=env,target=MYSQL_PASSWORD
+Secret=grimmory_db_pass,type=env,target=MYSQL_ROOT_PASSWORD
+
+# Other options
+AddCapability=CAP_CHOWN CAP_SETUID CAP_SETGID CAP_FOWNER
+DropCapability=all

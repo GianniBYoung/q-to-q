@@ -1,0 +1,95 @@
+# FileName=grimmory
+[Unit]
+Description=Grimmory
+Requires=grimmory_db.container
+After=grimmory_db.container
+
+[Container]
+# Base options
+AutoUpdate=registry
+ContainerName=lore
+Image=ghcr.io/grimmory-tools/grimmory
+Pod=grimmory.pod
+Pull=never
+
+# Storage options
+Volume=/var/mnt/tork/books/organized-books/bookdrop:/bookdrop:z
+Volume=/var/mnt/tork/books/organized-books/books:/books:z
+Volume=lore_data:/app/data:Z
+
+# Environment options
+Environment=APP_GROUP_ID=0
+Environment=APP_USER_ID=0
+Environment=BOOKLORE_PORT=6060
+Environment=DATABASE_URL=jdbc:mariadb://localhost:3306/booklore
+Environment=DATABASE_USERNAME=booklore
+Environment=DISK_TYPE=LOCAL
+Environment=Group_ID=0
+Environment=MYSQL_DATABASE=booklore
+Environment=TZ=Etc/UTC
+Environment=USER_ID=0
+
+# Secret options
+Secret=grimmory_db_pass,type=env,target=DATABASE_PASSWORD
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
+
+---
+# FileName=grimmory_db
+[Unit]
+Description=grimmory_db
+
+[Container]
+# Base options
+ContainerName=grimmory_db
+Image=lscr.io/linuxserver/mariadb:11.4.5
+Pod=lore.pod
+Pull=always
+
+# Storage options
+Volume=grimmory_db:/config:Z
+
+# Environment options
+Environment=MYSQL_DATABASE=booklore
+Environment=MYSQL_USER=booklore
+Environment=PGID=0
+Environment=PUID=0
+Environment=TZ=Etc/UTC
+
+# Secret options
+Secret=grimmory_db_pass,type=env,target=MYSQL_PASSWORD
+Secret=grimmory_db_pass,type=env,target=MYSQL_ROOT_PASSWORD
+
+# Other options
+AddCapability=CAP_CHOWN CAP_SETUID CAP_SETGID CAP_FOWNER
+DropCapability=all
+
+---
+# FileName=grimmory
+[Unit]
+Description=Grimmory Pod
+After=network-online.target
+
+[Pod]
+# Base options
+PodName=grimpod
+
+[Install]
+WantedBy=default.target
+
+---
+# FileName=grimmory_data
+[Volume]
+# Other options
+VolumeName=grimmory_data
+
+---
+# FileName=grimmory_db
+[Volume]
+# Other options
+VolumeName=grimmory_db
+

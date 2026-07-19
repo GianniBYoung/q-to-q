@@ -1,0 +1,38 @@
+[Unit]
+Description=Grimmory
+Requires=grimmory_db.container
+After=grimmory_db.container
+
+[Container]
+# Base options
+AutoUpdate=registry
+ContainerName=lore
+Image=ghcr.io/grimmory-tools/grimmory
+Pod=grimmory.pod
+Pull=never
+
+# Storage options
+Volume=/var/mnt/tork/books/organized-books/bookdrop:/bookdrop:z
+Volume=/var/mnt/tork/books/organized-books/books:/books:z
+Volume=lore_data:/app/data:Z
+
+# Environment options
+Environment=APP_GROUP_ID=0
+Environment=APP_USER_ID=0
+Environment=BOOKLORE_PORT=6060
+Environment=DATABASE_URL=jdbc:mariadb://localhost:3306/booklore
+Environment=DATABASE_USERNAME=booklore
+Environment=DISK_TYPE=LOCAL
+Environment=Group_ID=0
+Environment=MYSQL_DATABASE=booklore
+Environment=TZ=Etc/UTC
+Environment=USER_ID=0
+
+# Secret options
+Secret=grimmory_db_pass,type=env,target=DATABASE_PASSWORD
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
